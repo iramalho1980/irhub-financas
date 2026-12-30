@@ -539,6 +539,7 @@ const FS={dir:null,fh:null,state:'none',name:'',last:null,timer:null,supported:'
 
 /* ============================== nuvem (Supabase) ============================== */
 const SB={url:'https://opqyldncjjkzsowbujbl.supabase.co',key:'sb_publishable_aLkmo74Uyk5HY-nZyg_lwg_Tb_6vMlP'};
+const SITE_URL='https://iramalho1980.github.io/irhub-financas/';
 const CL={sess:null,persisted:true,dirty:new Set(),metaDirty:false,lastPull:0,state:'off',last:null,busy:false,again:false,timer:null,poll:null,_rf:null,errAt:0,listening:false,
  msg(data,status){
    const m=String((data&&(data.msg||data.error_description||data.message||data.error))||'');
@@ -547,7 +548,9 @@ const CL={sess:null,persisted:true,dirty:new Set(),metaDirty:false,lastPull:0,st
    if(/email not confirmed/i.test(m))return 'E-mail ainda não confirmado. Confirme pelo e-mail recebido.';
    if(/rate limit|too many/i.test(m)||status===429)return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
    if(/signups? (not allowed|disabled)/i.test(m))return 'Novos cadastros estão desativados no Supabase.';
-   if(/password should be|at least \d+ characters/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+   if(/password should be|at least \d+ characters/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';
+   if(/different from the old|same as the old/i.test(m))return 'Esta já é a sua senha atual. Você pode entrar normalmente.';
+   if(/expired|invalid.*(token|jwt)|token.*invalid/i.test(m))return 'Link expirado ou inválido. Peça um novo em "Esqueceu sua senha?".';
    if(/invalid api key|no api key/i.test(m))return 'Chave do Supabase inválida.';
    if(/does not exist|could not find the table|schema cache/i.test(m))return 'Tabelas do IrHUB não encontradas no Supabase. Rode o arquivo supabase-irhub.sql no SQL Editor.';
    return m||('Erro inesperado ('+status+').');
@@ -572,10 +575,37 @@ const CL={sess:null,persisted:true,dirty:new Set(),metaDirty:false,lastPull:0,st
    if(!this._rf)this._rf=this.api('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:this.sess.refresh}}).then(r=>this.setSess(r)).finally(()=>{this._rf=null});
    try{await this._rf}catch(e){if(!e.net&&e.status>=400&&e.status<500){this.drop();e.auth=true;e.message='Sessão expirada. Entre novamente.'}throw e}
  },
+ async derive(email,pw){
+   if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador exige conexão segura (https) para entrar.');
+   const te=new TextEncoder();
+   const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+   const master=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('cofre-senhas-v1:'+email),iterations:600000},base,256);
+   const hk=await crypto.subtle.importKey('raw',master,'HKDF',false,['deriveBits']);
+   const bits=await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:te.encode('cofre-auth')},hk,256);
+   return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+ },
  async signIn(email,pw,remember,up){
-   const r=await this.api(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password:pw}});
+   email=String(email).trim().toLowerCase();
+   const go=async p=>this.api(up?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password:await this.derive(email,p)}});
+   let r;
+   try{r=await go(pw)}
+   catch(e){if(!up&&e.status===400&&pw!==pw.trim()&&pw.trim())r=await go(pw.trim());else throw e}
    if(!r||!r.access_token)throw new Error('Conta criada. Confirme o e-mail recebido e depois entre.');
    this.persisted=remember;this.sess=null;this.setSess(r);
+ },
+ async recover(email){
+   email=String(email).trim().toLowerCase();
+   await this.api('/auth/v1/recover?redirect_to='+encodeURIComponent(SITE_URL),{method:'POST',auth:false,body:{email}});
+ },
+ async setNewPassword(tok,pw){
+   const prev=this.sess;
+   this.sess={access:tok.access,refresh:tok.refresh,exp:tok.exp,user:null};
+   try{
+     const u=await this.api('/auth/v1/user');
+     const email=String(u.email).toLowerCase();
+     await this.api('/auth/v1/user',{method:'PUT',body:{password:await this.derive(email,pw)}});
+     this.persisted=true;this.sess={access:tok.access,refresh:tok.refresh,exp:tok.exp,user:{id:u.id,email}};this.saveSess();
+   }catch(e){this.sess=prev;throw e}
  },
  async restore(){const d=await IDB.get('meta','dirty');this.dirty=new Set(d||[]);this.metaDirty=!!(await IDB.get('meta','metaDirty'));this.lastPull=(await IDB.get('meta','lastPull'))||0},
  persist(){IDB.put('meta',[...this.dirty],'dirty').catch(()=>{});IDB.put('meta',this.metaDirty,'metaDirty').catch(()=>{})},
@@ -999,28 +1029,68 @@ function authModal(mode='in'){
   const up=mode==='up';
   const body='<form id="f-auth" class="form" novalidate>'+
    '<p style="margin:0">'+(up?'Crie sua conta para guardar seus dados na nuvem.':'Entre para guardar seus lançamentos na nuvem. Depois disso tudo é salvo automaticamente a cada alteração e fica disponível em qualquer aparelho.')+'</p>'+
-   '<div class="fld"><span class="lab">E-mail</span><input type="text" name="email" inputmode="email" autocomplete="username" placeholder="voce@email.com"></div>'+
-   '<div class="fld"><span class="lab">Senha</span><input type="password" name="pw" autocomplete="'+(up?'new-password':'current-password')+'"></div>'+
-   (up?'<div class="fld"><span class="lab">Confirmar senha</span><input type="password" name="pw2" autocomplete="new-password"></div>':'')+
+   '<div class="fld"><span class="lab">E-mail</span><input type="email" name="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="voce@email.com"></div>'+
+   '<div class="fld"><span class="lab">Senha</span><input type="password" name="pw" autocomplete="'+(up?'new-password':'current-password')+'" autocapitalize="none" autocorrect="off" spellcheck="false"></div>'+
+   (up?'<div class="fld"><span class="lab">Confirmar senha</span><input type="password" name="pw2" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>':'')+
    '<label class="inline" style="gap:10px;cursor:pointer"><input type="checkbox" name="rem" checked> <span>Lembrar de mim neste aparelho</span></label>'+
    '<div class="ferr" data-q="err"></div>'+
-   '<button type="button" class="lnk2" data-q="toggle">'+(up?'Já tenho conta · Entrar':'Novo por aqui? Criar uma conta')+'</button></form>';
+   '<button type="button" class="lnk2" data-q="toggle">'+(up?'Já tenho conta · Entrar':'Novo por aqui? Criar uma conta')+'</button>'+(up?'':'<button type="button" class="lnk2" data-q="forgot">Esqueceu sua senha?</button>')+'</form>';
   modal({title:up?'Criar conta':'Entrar na nuvem',icon:'cloud',body,actions:[
     {label:'Agora não',onClick:a=>{a.close();IDB.put('meta','off','cloud').catch(()=>{});renderStatus()}},
     {label:up?'Criar conta':'Entrar',cls:'primary',submit:'f-auth'}],
    onMount(m){
     const f=m.q('form'),err=m.q('[data-q=err]');
     m.q('[data-q=toggle]').onclick=()=>{m.close();authModal(up?'in':'up')};
+    if(!up)m.q('[data-q=forgot]').onclick=()=>{const v=f.elements.email.value;m.close();recoverModal(v)};
     f.addEventListener('submit',async e=>{
       e.preventDefault();err.textContent='';
       const email=f.elements.email.value.trim(),pw=f.elements.pw.value;
       if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Informe um e-mail válido.';return}
-      if(pw.length<6){err.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+      if(!pw){err.textContent='Informe a senha.';return}
+      if(up&&pw.length<8){err.textContent='A senha precisa ter pelo menos 8 caracteres.';return}
       if(up&&pw!==f.elements.pw2.value){err.textContent='As senhas não conferem.';return}
-      const btn=m.el.querySelector('.btn.primary');btn.disabled=true;
-      try{await CL.signIn(email,pw,f.elements.rem.checked,up);m.close();if(await CL.onLogin()){toast('Conectado como '+email+'.');CL.sync()}}
-      catch(ex){err.textContent=ex.message;btn.disabled=false}
+      const btn=m.el.querySelector('.btn.primary'),old=btn.textContent;btn.disabled=true;btn.textContent='Aguarde…';
+      try{await CL.signIn(email,pw,f.elements.rem.checked,up);m.close();if(await CL.onLogin()){toast('Conectado como '+email.toLowerCase()+'.');CL.sync()}}
+      catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent=old}
     });}});
+}
+function recoverModal(email=''){
+  const body='<form id="f-rec" class="form" novalidate><p style="margin:0">Por segurança, a sua senha não fica guardada em lugar nenhum, então não é possível enviá-la por e-mail. Vamos enviar um <b style="color:var(--text)">link para você criar uma nova senha</b>.</p>'+
+   '<div class="fld"><span class="lab">E-mail da conta</span><input type="email" name="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+h(email)+'" placeholder="voce@email.com"></div><div class="ferr" data-q="err"></div><div data-q="ok" style="color:var(--pos)"></div></form>';
+  modal({title:'Esqueceu sua senha?',icon:'info',body,actions:[{label:'Voltar',onClick:a=>{a.close();authModal('in')}},{label:'Enviar link',cls:'primary',submit:'f-rec'}],
+   onMount(m){const f=m.q('form'),err=m.q('[data-q=err]'),ok=m.q('[data-q=ok]');
+    f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';ok.textContent='';
+      const em=f.elements.email.value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Informe um e-mail válido.';return}
+      const btn=m.el.querySelector('.btn.primary');btn.disabled=true;
+      try{await CL.recover(em);ok.textContent='Pronto! Se este e-mail tiver conta, você receberá o link em instantes. Confira também o spam.'}
+      catch(ex){err.textContent=ex.message}
+      setTimeout(()=>{btn.disabled=false},30000)});}});
+}
+function newPassModal(tok){
+  const body='<form id="f-np" class="form" novalidate><p style="margin:0">Crie a sua nova senha de acesso.</p>'+
+   '<div class="fld"><span class="lab">Nova senha (mínimo 8 caracteres)</span><input type="password" name="pw" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>'+
+   '<div class="fld"><span class="lab">Confirmar nova senha</span><input type="password" name="pw2" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>'+
+   '<label class="inline" style="gap:10px;cursor:pointer;align-items:flex-start"><input type="checkbox" name="ack" style="margin-top:3px"> <span style="font-size:13px;color:var(--dim)">Entendo que esta conta é a mesma do <b style="color:var(--text)">Cofre de Senhas</b>: a senha do cofre também passa a ser esta, e os itens que já estão salvos lá só abrem com a senha antiga.</span></label>'+
+   '<div class="ferr" data-q="err"></div></form>';
+  modal({title:'Criar nova senha',icon:'info',body,dismiss:false,actions:[{label:'Cancelar',onClick:a=>{a.close();authModal('in')}},{label:'Salvar nova senha',cls:'primary',submit:'f-np'}],
+   onMount(m){const f=m.q('form'),err=m.q('[data-q=err]');
+    f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
+      const pw=f.elements.pw.value;
+      if(pw.length<8){err.textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+      if(pw!==f.elements.pw2.value){err.textContent='As senhas não conferem.';return}
+      if(!f.elements.ack.checked){err.textContent='Marque a confirmação para continuar.';return}
+      const btn=m.el.querySelector('.btn.primary'),old=btn.textContent;btn.disabled=true;btn.textContent='Aguarde…';
+      try{await CL.setNewPassword(tok,pw);m.close();if(await CL.onLogin()){toast('Senha alterada. Você já está conectado.');CL.sync()}}
+      catch(ex){err.textContent=ex.message;btn.disabled=false;btn.textContent=old}
+    });}});
+}
+function checkRecoveryLink(){
+  const hs=location.hash.replace(/^#/,'');if(!/(access_token|error_code|error=)/.test(hs))return false;
+  const p=new URLSearchParams(hs);history.replaceState(null,'',location.pathname+location.search);
+  if(p.get('type')==='recovery'&&p.get('access_token')){
+    newPassModal({access:p.get('access_token'),refresh:p.get('refresh_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000});return true}
+  if(p.get('error'))toast('Link de recuperação expirado ou inválido. Peça um novo em "Esqueceu sua senha?".','err',8000);
+  return false;
 }
 function cloudModal(){
   if(!CL.sess)return authModal('in');
@@ -1033,6 +1103,7 @@ function cloudModal(){
 }
 async function cloudBoot(){
   CL.loadSess();const pref=await IDB.get('meta','cloud');
+  if(checkRecoveryLink()){renderStatus();return}
   if(CL.sess){await CL.restore();CL.start();CL.sync();return}
   renderStatus();
   if(pref!=='off')authModal('in');
