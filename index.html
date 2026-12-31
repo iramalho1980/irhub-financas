@@ -450,6 +450,9 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.75}
 .ch .ch-n{margin:0;font-size:16.5px;letter-spacing:.3px;text-transform:none;color:var(--text);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;-webkit-text-fill-color:currentColor}
 .ch-sub{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
 .ch-sub .pill{font-size:11.5px;padding:1px 10px}
+.ch-cnt{display:none}
+select.d-sel:not(.ed){width:auto;min-height:38px;padding:6px 32px 6px 14px;font-size:14px;border-radius:99px;background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%,0 0}
+.d-pick{display:inline-flex;gap:6px;min-width:0;flex-wrap:wrap;justify-content:center}
 .ch-r{gap:10px}
 .ch-val{padding:6px 14px;border-radius:99px;background:var(--ctr);box-shadow:inset 0 0 0 1px rgba(var(--tone),.24);font-size:15px}
 .card.collapsed .ch-val{display:inline-block}
@@ -531,7 +534,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.75}
 .tp-row input{flex:1;min-width:0;padding:7px 12px}
 .inline>input[type=checkbox],label.inline>input[type=checkbox]{flex:none;width:20px;height:20px;min-width:20px}
 
-@media (max-width:900px){.d-big{font-size:clamp(34px,11vw,56px);white-space:normal;line-height:1.1}}
+@media (max-width:900px){.ch-sum{display:none}.ch-cnt{display:block}.d-big{font-size:clamp(34px,11vw,56px);white-space:normal;line-height:1.1}}
 @media (max-width:760px){
   .card.glass,.ch{border-radius:28px}
   .ch{padding:11px 12px;min-height:64px;gap:8px}
@@ -639,12 +642,12 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.75}
   <section class="glass card dash" id="dash" data-card="dash" aria-label="Dashboard"></section>
 
   <section class="glass card central" id="central" data-card="central" aria-label="Receitas e despesas lançadas">
-    <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="sheet"></span><span class="ch-tx"><h2 class="ch-n">LANÇAMENTOS</h2><span class="ch-sub">a receber e a pagar</span></span></span><span class="ch-r"><span class="ch-sum" id="centralSum"></span><span class="chev" data-ic="chevDown"></span></span></div>
+    <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="sheet"></span><span class="ch-tx"><h2 class="ch-n">LANÇAMENTOS</h2><span class="ch-sub">a receber e a pagar</span><span class="ch-sub ch-cnt" id="centralCnt"></span></span></span><span class="ch-r"><span class="ch-sum" id="centralSum"></span><span class="chev" data-ic="chevDown"></span></span></div>
     <div class="cb-wrap"><div class="cb"><div class="in"><div class="cols"><div class="sec" id="g-rp"></div><div class="sec" id="g-dp"></div></div></div></div></div>
   </section>
 
   <section class="glass card done" id="done" data-card="done" aria-label="Realizado">
-    <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="check"></span><span class="ch-tx"><h2 class="ch-n">REALIZADO</h2><span class="ch-sub">pagas e recebidas</span></span></span><span class="ch-r"><span class="ch-sum" id="doneSum"></span><button class="icon-btn sm" id="btnStmt" data-nt title="Importar extrato bancário (OFX, OFC, Excel, PDF)" aria-label="Importar extrato bancário"></button><span class="chev" data-ic="chevDown"></span></span></div>
+    <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="check"></span><span class="ch-tx"><h2 class="ch-n">REALIZADO</h2><span class="ch-sub">pagas e recebidas</span><span class="ch-sub ch-cnt" id="doneCnt"></span></span></span><span class="ch-r"><span class="ch-sum" id="doneSum"></span><button class="icon-btn sm" id="btnStmt" data-nt title="Importar extrato bancário (OFX, OFC, Excel, PDF)" aria-label="Importar extrato bancário"></button><span class="chev" data-ic="chevDown"></span></span></div>
     <div class="cb-wrap"><div class="cb"><div class="in"><div class="cols"><div class="sec" id="g-rr"></div><div class="sec" id="g-dr"></div></div></div></div></div>
   </section>
  </div>
@@ -1100,7 +1103,9 @@ function renderTotals(){
 }
 
 /* ---------- quanto posso gastar por dia ---------- */
-const UI={dailyYm:todayISO().slice(0,7),dash:{mode:'month',ym:todayISO().slice(0,7)}};
+const UI={dailyYm:(()=>{try{const v=localStorage.getItem('irhub_dailyYm');if(/^\d{4}-(0[1-9]|1[0-2])$/.test(v||''))return v}catch(e){}return todayISO().slice(0,7)})(),dash:{mode:'month',ym:todayISO().slice(0,7)}};
+const MNF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function setDailyYm(ym){UI.dailyYm=ym;try{localStorage.setItem('irhub_dailyYm',ym)}catch(e){}renderDaily();renderChips()}
 const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const ymOf=i=>(i.status==='realizado'?i.dataReal:i.data).slice(0,7);
 const shiftYm=(ym,n)=>{const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
@@ -1134,7 +1139,9 @@ function renderDaily(){
   const fill=d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos';
   const sc=v=>v>=0?'pos':'neg';
   const cons=d.rem>0&&d.n>0&&Math.abs(d.recR-d.rec)>0.005?'<div class="d-note">Contando só o que já foi recebido (<b>'+money(d.recR)+'</b>): <b class="'+sc(d.consPer)+'">'+money(d.consPer)+'/dia</b></div>':'';
-  const nav='<div class="d-nav"><button class="icon-btn sm" data-dnav="-1" aria-label="Mês anterior" title="Mês anterior">'+ic('prev')+'</button><span class="d-month">'+ymLabel(d.ym)+'</span><button class="icon-btn sm" data-dnav="1" aria-label="Próximo mês" title="Próximo mês">'+ic('next')+'</button>'+(d.ym!==d.tm?'<button class="lnk3" data-dnav="0">Hoje</button>':'')+'</div>';
+  const[yy,mm]=d.ym.split('-'),cy=new Date().getFullYear(),years=new Set([+yy,cy-1,cy,cy+1]);S.items.forEach(i=>years.add(+ymOf(i).slice(0,4)));
+  const pick='<span class="d-month d-pick"><select class="d-sel" data-dsel="m" aria-label="Mês do cálculo">'+MNF.map((n,i)=>'<option value="'+p2(i+1)+'"'+(p2(i+1)===mm?' selected':'')+'>'+n+'</option>').join('')+'</select><select class="d-sel" data-dsel="y" aria-label="Ano do cálculo">'+[...years].sort().map(y=>'<option'+(String(y)===yy?' selected':'')+'>'+y+'</option>').join('')+'</select></span>';
+  const nav='<div class="d-nav"><button class="icon-btn sm" data-dnav="-1" aria-label="Mês anterior" title="Mês anterior">'+ic('prev')+'</button>'+pick+'<button class="icon-btn sm" data-dnav="1" aria-label="Próximo mês" title="Próximo mês">'+ic('next')+'</button>'+(d.ym!==d.tm?'<button class="lnk3" data-dnav="0">Hoje</button>':'')+'</div>';
   el.className='glass card daily st-'+d.lvl+(isCollapsed('daily')?' collapsed':'');
   el.innerHTML=chead('daily',hl('wallet','Quanto posso gastar por dia','<span class="pill">'+pill+'</span> '+ymLabel(d.ym)),'<span class="ch-val '+col+'">'+(d.n===0?'':(d.rem>0?money(d.per)+'/dia':money(d.saldo)))+'</span>')+
    '<div class="cb-wrap"><div class="cb"><div class="in d-grid"><div class="d-main">'+nav+
@@ -1182,7 +1189,7 @@ function monthSeries(){
 }
 function barChart(rows){
   const narrow=matchMedia('(max-width:760px)').matches;
-  const W=narrow?360:640,H=narrow?230:252,L=narrow?50:58,T=12,B=30,Rm=8,pw=W-L-Rm,ph=H-T-B,n=rows.length,gw=pw/n,bw=Math.min(28,gw*.34),tm=todayISO().slice(0,7),stp=n<=6?1:n<=12?(narrow?2:1):(narrow?4:2);
+  const W=narrow?360:640,H=narrow?230:252,L=narrow?62:58,T=12,B=30,Rm=8,pw=W-L-Rm,ph=H-T-B,n=rows.length,gw=pw/n,bw=Math.min(28,gw*.34),tm=todayISO().slice(0,7),stp=n<=6?1:n<=12?(narrow?2:1):(narrow?4:2);
   const mx=niceMax(Math.max(1,...rows.flatMap(r=>[r.rec,r.desp])));let g='';
   for(let k=0;k<=4;k++){const y=T+ph-ph*k/4;g+='<line class="gl" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text class="ax" x="'+(L-8)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end">'+compact(mx*k/4)+'</text>'}
   rows.forEach((r,i)=>{
@@ -1211,7 +1218,8 @@ function renderDash(){
 }
 function bindDash(){
   matchMedia('(max-width:760px)').addEventListener('change',()=>renderDash());
-  $('#daily').addEventListener('click',e=>{const mb=e.target.closest('[data-mem]');if(mb){memModal(mb.dataset.mem);return}const b=e.target.closest('[data-dnav]');if(!b)return;const v=+b.dataset.dnav;UI.dailyYm=v===0?todayISO().slice(0,7):shiftYm(UI.dailyYm,v);renderDaily()});
+  $('#daily').addEventListener('click',e=>{const mb=e.target.closest('[data-mem]');if(mb){memModal(mb.dataset.mem);return}const b=e.target.closest('[data-dnav]');if(!b)return;const v=+b.dataset.dnav;setDailyYm(v===0?todayISO().slice(0,7):shiftYm(UI.dailyYm,v))});
+  $('#daily').addEventListener('change',e=>{const s=e.target.closest('[data-dsel]');if(!s)return;const el=$('#daily');const m=$('[data-dsel=m]',el).value,y=$('[data-dsel=y]',el).value;setDailyYm(y+'-'+m)});
   const dash=$('#dash');
   dash.addEventListener('click',e=>{
     const m=e.target.closest('[data-dmode]');
@@ -1232,9 +1240,9 @@ function ring(p,cls,txt,sub){
 }
 function renderChips(){
   const el=$('#chips');if(!el)return;
-  const t=calc(),d=dailyCalc(todayISO().slice(0,7)),sp=t.rec-t.desp;
+  const t=calc(),d=dailyCalc(UI.dailyYm),sp=t.rec-t.desp;
   const c=(tone,icon,lab,val,go)=>'<button class="chip2 t-'+tone+'" data-go="'+go+'">'+ic(icon)+'<span class="c2-l">'+lab+'</span><b>'+val+'</b></button>';
-  el.innerHTML=c(d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','wallet','Posso gastar / dia',d.n===0?'—':money(d.rem>0?d.per:d.saldo),'daily')+
+  el.innerHTML=c(d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','wallet',(d.ym===d.tm?'Posso gastar / dia':'Por dia · '+ymShort(d.ym)),d.n===0?'—':money(d.rem>0?d.per:d.saldo),'daily')+
     c('pos','arrowUp','Receitas',money(t.rec),'tot-rec')+c('neg','arrowDown','Despesas',money(t.desp),'tot-desp')+c(sp>=0?'pos':'neg','scale','Saldo',money(sp),'tot-dxr');
 }
 function memModal(ym){
@@ -1330,8 +1338,8 @@ function tiposModal(kind0){
 function updateSums(){
   const c=S.items.filter(i=>i.status==='pendente'),r=S.items.length-c.length;
   const a=$('#centralSum'),b=$('#doneSum');
-  if(a)a.textContent=c.filter(i=>i.kind==='receita').length+' receitas · '+c.filter(i=>i.kind==='despesa').length+' despesas';
-  if(b)b.textContent=S.items.filter(i=>i.status==='realizado'&&i.kind==='receita').length+' recebidas · '+S.items.filter(i=>i.status==='realizado'&&i.kind==='despesa').length+' pagas';
+  if(a)$('#centralCnt').textContent=a.textContent=c.filter(i=>i.kind==='receita').length+' receitas · '+c.filter(i=>i.kind==='despesa').length+' despesas';
+  if(b)$('#doneCnt').textContent=b.textContent=S.items.filter(i=>i.status==='realizado'&&i.kind==='receita').length+' recebidas · '+S.items.filter(i=>i.status==='realizado'&&i.kind==='despesa').length+' pagas';
 }
 
 /* ============================== grades ============================== */
