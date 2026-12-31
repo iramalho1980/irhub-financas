@@ -547,7 +547,7 @@ select.d-sel:not(.ed){width:auto;min-height:38px;padding:6px 32px 6px 14px;font-
 .mem-b summary::before{content:"\25B8  "}.mem-b details[open] summary::before{content:"\25BE  "}
 .mem-list{display:grid;gap:4px;margin-top:8px;max-height:230px;overflow:auto}
 .mem-i{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--glass);font-size:13px}
-.mem-i .mi-d{color:var(--dim)}.mem-i .mi-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mem-i small{display:block;color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.mem-i .mi-d{color:var(--dim)}.mem-m{grid-template-columns:56px minmax(0,1fr) auto}.mem-m .mi-t{white-space:normal;overflow:visible}.mem-i .mi-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mem-i small{display:block;color:var(--dim);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
 .mem-i b{white-space:nowrap}.mem-i b.pos{color:var(--pos)}.mem-i b.neg{color:var(--neg)}
 .mem-rule{font-size:12.5px;color:var(--dim);margin-top:6px}
 
@@ -1148,12 +1148,16 @@ const niceMax=v=>{if(v<=0)return 100;const e=Math.pow(10,Math.floor(Math.log10(v
 function dailyCalc(ym){
   const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate(),today=todayISO(),tm=today.slice(0,7);
   const rem=ym===tm?dim-(+today.slice(8,10))+1:(ym>tm?dim:0);
-  let rec=0,recR=0,desp=0,despP=0,n=0;
-  for(const i of S.items){if(ymOf(i)!==ym)continue;n++;const v=eff(i);if(i.kind==='receita'){rec+=v;if(i.status==='realizado')recR+=v}else{desp+=v;if(i.status==='realizado')despP+=v}}
-  const saldo=rec-desp,cons=recR-desp,used=rec>0?desp/rec*100:(desp>0?100:0);
+  const mon=new Map();let n=0,nm=0;
+  for(const i of S.items){const k=ymOf(i);if(k>ym)continue;n++;if(k===ym)nm++;const v=eff(i);let o=mon.get(k);if(!o){o={ym:k,rec:0,recR:0,desp:0};mon.set(k,o)}if(i.kind==='receita'){o.rec+=v;if(i.status==='realizado')o.recR+=v}else o.desp+=v}
+  const cur=mon.get(ym)||{rec:0,recR:0,desp:0},prevList=[...mon.values()].filter(o=>o.ym<ym).sort((a,b)=>a.ym.localeCompare(b.ym));
+  let prev=0,prevCons=0;for(const o of prevList){prev+=o.rec-o.desp;prevCons+=o.recR-o.desp}
+  prev=Math.round(prev*100)/100;prevCons=Math.round(prevCons*100)/100;
+  const rec=cur.rec,recR=cur.recR,desp=cur.desp,mes=rec-desp,base=rec+prev,saldo=base-desp,cons=prevCons+recR-desp;
+  const used=base>0?desp/base*100:(saldo<0?100:0);
   const per=rem>0?saldo/rem:null,consPer=rem>0?cons/rem:null;
   let lvl='ok';if(n===0)lvl='empty';else if(saldo<0)lvl='bad';else if(rem>0&&used>=85)lvl='warn';
-  return{ym,dim,rem,rec,recR,desp,despP,saldo,cons,used,per,consPer,lvl,n,today,tm};
+  return{ym,dim,rem,rec,recR,desp,mes,prev,prevCons,prevList,base,saldo,cons,used,per,consPer,lvl,n,nm,today,tm};
 }
 function renderDaily(){
   const el=$('#daily');if(!el)return;const d=dailyCalc(UI.dailyYm);
@@ -1162,26 +1166,27 @@ function renderDaily(){
   const pill={ok:'Tudo certo',warn:'Atenção',bad:'Déficit',empty:'Sem dados'}[d.lvl];
   const start=d.ym===d.tm?d.today:d.ym+'-01';
   const sub=d.n===0?'':(d.rem>1?'para '+(d.ym===d.tm?'os '+d.rem+' dias restantes':'os '+d.rem+' dias do mês')+' ('+fmtDate(start)+' a '+fmtDate(d.ym+'-'+p2(d.dim))+')':d.rem===1?'para o último dia do mês ('+fmtDate(start)+')':'mês encerrado · saldo final');
+  const pv=d.prev!==0,srcTxt=pv?'receitas do mês somadas ao saldo anterior ('+money(d.prev)+')':'receitas do mês';
   const msg={
-    empty:'Lance receitas e despesas deste mês para ver quanto você pode gastar por dia.',
-    bad:d.rem>0?'Déficit de <b>'+money(-d.saldo)+'</b>: as despesas do mês superam as receitas. Para fechar no zero é preciso reduzir despesas ou aumentar receitas em '+money(-d.saldo)+' (cerca de '+money(-d.saldo/d.rem)+' por dia).':'Mês encerrado com déficit de <b>'+money(-d.saldo)+'</b>.',
-    warn:'Atenção: as despesas já comprometem <b>'+d.used.toFixed(0)+'%</b> das receitas do mês. Sobram '+money(d.saldo)+' — evite gastar mais que <b>'+money(d.per)+'</b> por dia para não entrar no vermelho.',
-    ok:d.rem>0?'Dentro do orçamento: você pode gastar até <b>'+money(d.per)+'</b> por dia sem entrar no vermelho.':'Mês encerrado com saldo positivo de <b>'+money(d.saldo)+'</b>.'}[d.lvl];
+    empty:'Lance receitas e despesas para ver quanto você pode gastar por dia.',
+    bad:d.rem>0?'Déficit de <b>'+money(-d.saldo)+'</b>: as despesas superam as '+srcTxt+'. Para fechar no zero é preciso reduzir despesas ou aumentar receitas em '+money(-d.saldo)+' (cerca de '+money(-d.saldo/d.rem)+' por dia).':'Mês encerrado com saldo acumulado negativo de <b>'+money(-d.saldo)+'</b>.',
+    warn:'Atenção: as despesas já comprometem <b>'+d.used.toFixed(0)+'%</b> das '+srcTxt+'. Sobram '+money(d.saldo)+' — evite gastar mais que <b>'+money(d.per)+'</b> por dia para não entrar no vermelho.',
+    ok:d.rem>0?'Dentro do orçamento: você pode gastar até <b>'+money(d.per)+'</b> por dia sem entrar no vermelho'+(pv?' (já contando o saldo anterior de '+money(d.prev)+')':'')+'.':'Mês encerrado com saldo acumulado de <b>'+money(d.saldo)+'</b>.'}[d.lvl];
   const aic=d.lvl==='ok'?'check':d.lvl==='empty'?'info':'alert';
   const fill=d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos';
   const sc=v=>v>=0?'pos':'neg';
-  const cons=d.rem>0&&d.n>0&&Math.abs(d.recR-d.rec)>0.005?'<div class="d-note">Contando só o que já foi recebido (<b>'+money(d.recR)+'</b>): <b class="'+sc(d.consPer)+'">'+money(d.consPer)+'/dia</b></div>':'';
+  const cons=d.rem>0&&d.n>0&&Math.abs(d.recR-d.rec)>0.005?'<div class="d-note">Contando só o que já foi recebido (<b>'+money(d.cons+d.desp)+'</b>): <b class="'+sc(d.consPer)+'">'+money(d.consPer)+'/dia</b></div>':'';
   const[yy,mm]=d.ym.split('-'),cy=new Date().getFullYear(),years=new Set([+yy,cy-1,cy,cy+1]);S.items.forEach(i=>years.add(+ymOf(i).slice(0,4)));
   const pick='<span class="d-month d-pick"><select class="d-sel" data-dsel="m" aria-label="Mês do cálculo">'+MNF.map((n,i)=>'<option value="'+p2(i+1)+'"'+(p2(i+1)===mm?' selected':'')+'>'+n+'</option>').join('')+'</select><select class="d-sel" data-dsel="y" aria-label="Ano do cálculo">'+[...years].sort().map(y=>'<option'+(String(y)===yy?' selected':'')+'>'+y+'</option>').join('')+'</select></span>';
   const nav='<div class="d-nav"><button class="icon-btn sm" data-dnav="-1" aria-label="Mês anterior" title="Mês anterior">'+ic('prev')+'</button>'+pick+'<button class="icon-btn sm" data-dnav="1" aria-label="Próximo mês" title="Próximo mês">'+ic('next')+'</button>'+(d.ym!==d.tm?'<button class="lnk3" data-dnav="0">Hoje</button>':'')+'</div>';
   el.className='glass card daily st-'+d.lvl+(isCollapsed('daily')?' collapsed':'');
-  el.innerHTML=chead('daily',hl('wallet','Quanto posso gastar por dia','<span class="pill">'+pill+'</span> '+ymLabel(d.ym)),'<span class="ch-val '+col+'">'+(d.n===0?'':(d.rem>0?money(d.per)+'/dia':money(d.saldo)))+'</span>')+
+  el.innerHTML=chead('daily',hl('wallet','Quanto posso gastar por dia','<span class="pill">'+pill+'</span> '+ymLabel(d.ym)+' · acumulado'),'<span class="ch-val '+col+'">'+(d.n===0?'':(d.rem>0?money(d.per)+'/dia':money(d.saldo)))+'</span>')+
    '<div class="cb-wrap"><div class="cb"><div class="in d-grid"><div class="d-main">'+nav+
    '<div class="d-big">'+big+(d.n>0&&d.rem>0?'<small>/ dia</small>':'')+'</div><div class="d-sub">'+sub+'</div>'+
    '<div class="d-alert" role="alert">'+ic(aic)+'<span>'+msg+'</span></div>'+(d.n>0?'<button class="lnk3 mem-btn" data-mem="'+d.ym+'">'+ic('calc')+'<span>Memória de cálculo</span></button>':'')+'</div>'+
-   '<div class="d-side">'+(d.n>0?'<div class="d-ringrow">'+ring(d.used,d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'',Math.round(d.used)+'%','usado')+'<div><b>'+money(d.desp)+' de '+money(d.rec)+'</b><small>despesas sobre as receitas do mês</small></div></div>':'')+'<div class="d-row"><span>Receitas do mês</span><b class="pos">'+money(d.rec)+'</b></div><div class="d-row"><span>Despesas do mês</span><b class="neg">'+money(d.desp)+'</b></div>'+
-   '<div class="d-row"><span>Saldo livre</span><b class="'+(d.n?sc(d.saldo):'')+'">'+money(d.saldo)+'</b></div><div class="d-row"><span>Dias restantes</span><b>'+(d.rem>0?d.rem+' de '+d.dim:'—')+'</b></div>'+
-   '<div class="mt"><i class="f '+fill+'" style="width:'+Math.min(100,d.used).toFixed(1)+'%"></i><i class="k y" title="85%"></i><i class="k r" title="100%"></i></div><div class="mt-l"><span>Despesas = '+d.used.toFixed(0)+'% das receitas</span><span>alerta: 85% · déficit: 100%</span></div>'+cons+'</div></div></div></div>';
+   '<div class="d-side">'+(d.n>0?'<div class="d-ringrow">'+ring(d.used,d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'',Math.round(d.used)+'%','usado')+'<div><b>'+money(d.desp)+' de '+money(d.base)+'</b><small>despesas sobre '+(pv?'receitas + saldo anterior':'as receitas do mês')+'</small></div></div>':'')+'<div class="d-row"><span>Receitas do mês</span><b class="pos">'+money(d.rec)+'</b></div><div class="d-row"><span>Despesas do mês</span><b class="neg">'+money(d.desp)+'</b></div>'+
+   '<div class="d-row"><span>Saldo dos meses anteriores</span><b class="'+(d.prev?sc(d.prev):'')+'">'+money(d.prev)+'</b></div><div class="d-row"><span>Saldo livre acumulado</span><b class="'+(d.n?sc(d.saldo):'')+'">'+money(d.saldo)+'</b></div><div class="d-row"><span>Dias restantes</span><b>'+(d.rem>0?d.rem+' de '+d.dim:'—')+'</b></div>'+
+   '<div class="mt"><i class="f '+fill+'" style="width:'+Math.min(100,d.used).toFixed(1)+'%"></i><i class="k y" title="85%"></i><i class="k r" title="100%"></i></div><div class="mt-l"><span>Despesas = '+d.used.toFixed(0)+'% do disponível</span><span>alerta: 85% · déficit: 100%</span></div>'+cons+'</div></div></div></div>';
 }
 
 /* ---------- dashboard ---------- */
@@ -1289,15 +1294,19 @@ function memModal(ym){
   const s1=d.ym===d.tm?step(1,'Dias restantes no mês','O mês tem <b>'+d.dim+'</b> dias e hoje é o dia <b>'+day+'</b>. Contando hoje: '+d.dim+' − '+day+' + 1.',d.rem+' dia(s)')
     :d.ym>d.tm?step(1,'Dias do mês','Este mês ainda não começou, então contam todos os <b>'+d.dim+'</b> dias.',d.rem+' dias')
     :step(1,'Dias restantes no mês','Este mês já terminou, então não há dias restantes.','0 dias');
-  const rule={ok:'Verde: as despesas ainda estão abaixo de 85% das receitas.',warn:'Amarelo: as despesas chegaram a 85% ou mais das receitas.',bad:'Vermelho: as despesas passaram das receitas (déficit).',empty:''}[d.lvl];
-  const body='<p class="mem-intro">Veja, passo a passo, como o sistema chegou ao valor de <b style="color:var(--text)">'+(d.rem>0?money(d.per)+' por dia':money(d.saldo))+'</b> em <b style="color:var(--text)">'+ymLabel(ym)+'</b>. Entram todos os lançamentos do mês, realizados ou ainda previstos.</p>'+
-    s1+
-    step(2,'Receitas do mês','Soma de <b>'+cnt('receita')+'</b> receita(s). As já recebidas valem pelo valor recebido; as demais, pelo valor previsto.',money(d.rec),'pos',lst('receita'))+
-    step(3,'Despesas do mês','Soma de <b>'+cnt('despesa')+'</b> despesa(s). As já pagas valem pelo valor pago; as demais, pelo valor previsto.',money(d.desp),'neg',lst('despesa'))+
-    step(4,'Saldo livre do mês','Receitas − despesas: '+money(d.rec)+' − '+money(d.desp),money(d.saldo),sc(d.saldo))+
-    (d.rem>0?step(5,'Quanto posso gastar por dia','Saldo livre ÷ dias restantes: '+money(d.saldo)+' ÷ '+d.rem,money(d.per)+' por dia',sc(d.per)):step(5,'Resultado do mês','Sem dias restantes, o resultado é o próprio saldo do mês.',money(d.saldo),sc(d.saldo)))+
-    step(6,'Quanto das receitas já está comprometido','Despesas ÷ receitas: '+money(d.desp)+' ÷ '+money(d.rec),d.used.toFixed(1).replace('.',',')+'%',d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','<div class="mem-rule">'+rule+' Alerta amarelo a partir de 85%; vermelho acima de 100%.</div>')+
-    (d.rem>0&&Math.abs(d.recR-d.rec)>0.005?step(7,'Cenário prudente (só o que já foi recebido)','(Receitas recebidas − despesas) ÷ dias restantes: ('+money(d.recR)+' − '+money(d.desp)+') ÷ '+d.rem,money(d.consPer)+' por dia',sc(d.consPer)):'');
+  const rule={ok:'Verde: as despesas ainda estão abaixo de 85% do disponível.',warn:'Amarelo: as despesas chegaram a 85% ou mais do disponível.',bad:'Vermelho: as despesas passaram do disponível (déficit).',empty:''}[d.lvl];
+  let k=0;const sn=(t,f,r,rc,extra)=>step(++k,t,f,r,rc,extra);
+  const pl=d.prevList.length?(()=>{let ac=0;return '<details><summary>Ver mês a mês ('+d.prevList.length+')</summary><div class="mem-list">'+d.prevList.map(o=>{const v=o.rec-o.desp;ac+=v;return '<div class="mem-i mem-m"><span class="mi-d">'+ymShort(o.ym)+'</span><span class="mi-t">'+money(o.rec)+' − '+money(o.desp)+'<small>acumulado '+money(ac)+'</small></span><b class="'+sc(v)+'">'+money(v)+'</b></div>'}).join('')+'</div></details>'})():'';
+  const prevTxt=d.prevList.length?'Soma de (receitas − despesas) de todos os <b>'+d.prevList.length+'</b> mês(es) com lançamentos antes de '+ymLabel(ym)+'. Sobras e déficits passam para o mês seguinte.':'Não há lançamentos em meses anteriores, então o saldo anterior é zero.';
+  const body='<p class="mem-intro">Veja, passo a passo, como o sistema chegou ao valor de <b style="color:var(--text)">'+(d.rem>0?money(d.per)+' por dia':money(d.saldo))+'</b> em <b style="color:var(--text)">'+ymLabel(ym)+'</b>. O cálculo é <b style="color:var(--text)">acumulado</b>: soma o saldo dos meses anteriores e todos os lançamentos do mês, realizados ou ainda previstos.</p>'+
+    s1.replace('<span class="mem-n">1</span>','<span class="mem-n">'+(++k)+'</span>')+
+    sn('Saldo dos meses anteriores',prevTxt,money(d.prev),d.prev?sc(d.prev):'',pl)+
+    sn('Receitas do mês','Soma de <b>'+cnt('receita')+'</b> receita(s). As já recebidas valem pelo valor recebido; as demais, pelo valor previsto.',money(d.rec),'pos',lst('receita'))+
+    sn('Despesas do mês','Soma de <b>'+cnt('despesa')+'</b> despesa(s). As já pagas valem pelo valor pago; as demais, pelo valor previsto.',money(d.desp),'neg',lst('despesa'))+
+    sn('Saldo livre acumulado','Saldo anterior + receitas − despesas: '+money(d.prev)+' + '+money(d.rec)+' − '+money(d.desp),money(d.saldo),sc(d.saldo))+
+    (d.rem>0?sn('Quanto posso gastar por dia','Saldo livre acumulado ÷ dias restantes: '+money(d.saldo)+' ÷ '+d.rem,money(d.per)+' por dia',sc(d.per)):sn('Resultado do mês','Sem dias restantes, o resultado é o próprio saldo acumulado.',money(d.saldo),sc(d.saldo)))+
+    sn('Quanto do disponível já está comprometido','Despesas ÷ (saldo anterior + receitas): '+money(d.desp)+' ÷ '+money(d.base),d.used.toFixed(1).replace('.',',')+'%',d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','<div class="mem-rule">'+rule+' Alerta amarelo a partir de 85%; vermelho acima de 100%.</div>')+
+    (d.rem>0&&Math.abs(d.recR-d.rec)>0.005?sn('Cenário prudente (só o que já foi recebido)','(Saldo anterior + receitas recebidas − despesas) ÷ dias restantes: ('+money(d.prevCons)+' + '+money(d.recR)+' − '+money(d.desp)+') ÷ '+d.rem,money(d.consPer)+' por dia',sc(d.consPer)):'');
   modal({title:'Memória de cálculo',icon:'calc',body,actions:[{label:'Fechar',cls:'primary',onClick:a=>a.close()}]});
 }
 
