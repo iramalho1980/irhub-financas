@@ -415,7 +415,7 @@ html[data-skin="orange-lead"]{--gb:rgba(91,75,67,.28);--row:rgba(91,75,67,.065);
   --c2:color-mix(in srgb,var(--accent) 55%,#5b4b43);--c3:#5b4b43;--c4:color-mix(in srgb,var(--accent) 45%,#fff);--c5:color-mix(in srgb,#5b4b43 70%,#fff);--c6:color-mix(in srgb,var(--accent) 70%,#000)}
 .card{--tone:var(--accent-rgb)}
 :root{--grad:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),.7))}
-html[data-skin="coral"]{--bg0:#0b2b37;--text:#f3ece8;--dim:#9fb8bf;--accent:#ff8a6b;--accent-rgb:255,138,107;--accent2:#ffc29a;--on-accent:#2a0d05;--ink:#ffb49c;--glass:rgba(255,255,255,.055);--ghi:rgba(255,255,255,.14);--modal:rgba(14,52,66,.93);--input:rgba(4,28,37,.55);--neg:#ff5c7a;--neg-rgb:255,92,122;
+html[data-skin="coral"]{--bg0:#0b2b37;--text:#f3ece8;--dim:#9fb8bf;--accent:#ff8a6b;--accent-rgb:255,138,107;--accent2:#ffc29a;--on-accent:#2a0d05;--ink:#ffb49c;--glass:rgba(255,255,255,.055);--ghi:rgba(255,255,255,.14);--modal:rgba(14,52,66,.93);--input:rgba(4,28,37,.55);--pos:#ffab85;--pos-rgb:255,171,133;--neg:#ff4560;--neg-rgb:255,69,96;
   --grad:linear-gradient(135deg,#ff6f61,#ffb88c);--title:linear-gradient(180deg,#fff,#ffd9c7 55%,#ffab8d);--c1:#ff8a6b;--c2:#ffc29a;--c3:#d9604a;--c4:#ffe0cc;--c5:#9c4234;--c6:#4fd1c5}
 html[data-skin="coral"] #bg{background:radial-gradient(900px 560px at 10% -10%,rgba(255,138,107,.20),transparent 62%),radial-gradient(800px 520px at 100% 10%,rgba(80,200,200,.14),transparent 60%),radial-gradient(900px 600px at 50% 120%,rgba(255,138,107,.14),transparent 62%),linear-gradient(160deg,#0a2631,#123f50 48%,#09222c)}
 html[data-skin="neon"]{--bg0:#2a4549;--text:#eaf6f4;--dim:#a6c2c2;--accent:#00e88f;--accent-rgb:0,232,143;--accent2:#7dffcf;--on-accent:#022a1c;--ink:#2cf0a2;--glass:rgba(255,255,255,.07);--ghi:rgba(255,255,255,.16);--modal:rgba(40,68,72,.95);--input:rgba(18,38,42,.55);--pos:#19f09a;--pos-rgb:25,240,154;
@@ -635,11 +635,12 @@ select.d-sel:not(.ed){width:auto;min-height:38px;padding:6px 32px 6px 14px;font-
 /* paleta categorica: fatias com cores bem distintas em todas as skins */
 html[data-skin]{--c2:#ff8a4c;--c3:#5aa9ff;--c4:#ff6fb1;--c5:#b58cff;--c6:#ffd23f;--c7:#62d26f}
 html[data-skin="orange-dark"],html[data-skin="orange-light"],html[data-skin="orange-lead"]{--c2:#3aa8ff;--c3:#3ddc97;--c4:#b58cff;--c5:#ff6fb1;--c6:#20d3e0;--c7:#ffd23f}
-html[data-skin="coral"]{--c2:#4fd1c5;--c3:#5aa9ff;--c4:#ffd23f;--c5:#b58cff;--c6:#62d26f;--c7:#ff6fb1}
+html[data-skin="coral"]{--c2:#5aa9ff;--c3:#ffd23f;--c4:#b58cff;--c5:#ff6fb1;--c6:#ffc29a;--c7:#9aa8b5}
 html[data-skin="violet"]{--c2:#ff9f2e;--c3:#3d9bff;--c4:#ff5fa8;--c5:#35d0e0;--c6:#62d26f;--c7:#ffd23f}
 html[data-skin="indigo"]{--c2:#ffb020;--c3:#3d9bff;--c4:#35d0c0;--c5:#ff6fb1;--c6:#62d26f;--c7:#ff8a5c}
 html[data-skin="rosa"]{--c2:#3cd6f5;--c3:#8b7bff;--c4:#ffd23f;--c5:#4ddb8f;--c6:#ff8a4c;--c7:#5aa9ff}
 html[data-skin="mint"],html[data-skin="neon"]{--c7:#20d3e0}
+.qk .ch{cursor:pointer}
 .d-meio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 2px}
 .d-meio button{display:grid;gap:2px;text-align:left;padding:8px 12px;border-radius:18px;background:var(--ctr);border:1px solid var(--gb);color:var(--text);min-width:0;transition:all .2s}
 .d-meio button:hover{border-color:rgba(var(--accent-rgb),.6)}
@@ -705,22 +706,16 @@ html[data-skin="orange-dark"],html[data-skin="orange-light"],html[data-skin="ora
     </div>
   </header>
 
-  <section class="chips" id="chips" aria-label="Resumo"></section>
-
   <section class="glass card daily" id="daily" data-card="daily" aria-label="Quanto posso gastar por dia"></section>
 
   <section class="quick">
-    <article class="glass card t-neg" data-card="q-desp">
-      <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="arrowDown"></span><span class="ch-tx"><span class="ch-n">Inserir despesa</span><span class="ch-sub">nova despesa a pagar</span></span></span><span class="ch-r"><button class="icon-btn sm mini-add danger" id="miniDesp" data-nt data-ic="plus" title="Inserir despesa" aria-label="Inserir despesa"></button><span class="chev" data-ic="chevDown"></span></span></div>
-      <div class="cb-wrap"><div class="cb"><div class="act"><button class="orb neg" id="btnAddDesp" title="Inserir despesa" aria-label="Inserir despesa"><span class="plus" id="plusD"></span></button></div></div></div>
+    <article class="glass card t-neg qk" id="qDesp">
+      <div class="ch" role="button" tabindex="0" id="qDespH" aria-label="Inserir despesa"><span class="ch-t"><span class="hic" data-ic="arrowDown"></span><span class="ch-tx"><span class="ch-n">Inserir despesa</span><span class="ch-sub">nova despesa a pagar</span></span></span><span class="ch-r"><button class="icon-btn sm mini-add danger" id="miniDesp" data-nt data-ic="plus" title="Inserir despesa" aria-label="Inserir despesa"></button></span></div>
     </article>
-    <article class="glass card t-pos" data-card="q-rec">
-      <div class="ch" role="button" tabindex="0"><span class="ch-t"><span class="hic" data-ic="arrowUp"></span><span class="ch-tx"><span class="ch-n">Inserir receita</span><span class="ch-sub">nova receita a receber</span></span></span><span class="ch-r"><button class="icon-btn sm mini-add ok" id="miniRec" data-nt data-ic="plus" title="Inserir receita" aria-label="Inserir receita"></button><span class="chev" data-ic="chevDown"></span></span></div>
-      <div class="cb-wrap"><div class="cb"><div class="act"><button class="orb pos" id="btnAddRec" title="Inserir receita" aria-label="Inserir receita"><span class="plus" id="plusR"></span></button></div></div></div>
+    <article class="glass card t-pos qk" id="qRec">
+      <div class="ch" role="button" tabindex="0" id="qRecH" aria-label="Inserir receita"><span class="ch-t"><span class="hic" data-ic="arrowUp"></span><span class="ch-tx"><span class="ch-n">Inserir receita</span><span class="ch-sub">nova receita a receber</span></span></span><span class="ch-r"><button class="icon-btn sm mini-add ok" id="miniRec" data-nt data-ic="plus" title="Inserir receita" aria-label="Inserir receita"></button></span></div>
     </article>
   </section>
-
-  <section class="totals" id="totals" aria-label="Totalizadores"></section>
 
   <section class="glass card dash" id="dash" data-card="dash" aria-label="Dashboard"></section>
 
@@ -1167,7 +1162,6 @@ const CARDS_KEY='irhub_cards2',OPEN_DEFAULT=['daily','dash'];
 let cardState={};try{cardState=JSON.parse(localStorage.getItem(CARDS_KEY)||'{}')||{}}catch(e){cardState={}}
 const isCollapsed=id=>id in cardState?!!cardState[id]:!OPEN_DEFAULT.includes(id);
 const hl=(icon,title,sub,tag='span')=>'<span class="ch-t"><span class="hic">'+ic(icon)+'</span><span class="ch-tx"><'+tag+' class="ch-n">'+title+'</'+tag+'><span class="ch-sub">'+(sub||'')+'</span></span></span>';
-const TSUB={'tot-rec':'previstas e realizadas','tot-desp':'previstas e pagas','tot-dxr':'saldo previsto','tot-pr':'saldo realizado'};
 function toggleCard(card){
   const c=!card.classList.contains('collapsed');card.classList.toggle('collapsed',c);
   const hd=card.querySelector('.ch');if(hd)hd.setAttribute('aria-expanded',String(!c));
@@ -1177,25 +1171,11 @@ document.addEventListener('click',e=>{const hd=e.target.closest('.ch');if(!hd||e
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ch')){e.preventDefault();const card=e.target.closest('[data-card]');if(card)toggleCard(card)}});
 const chead=(id,left,right='')=>'<div class="ch" role="button" tabindex="0" aria-expanded="'+(!isCollapsed(id))+'">'+left+'<span class="ch-r">'+right+'<span class="chev">'+ic('chevDown')+'</span></span></div>';
 
-function renderTotals(){
-  const t=calc();const pct=(a,b)=>b>0?Math.min(100,a/b*100):(a>0?100:0);
-  const pDR=t.rec>0?t.desp/t.rec*100:(t.desp>0?100:0), pPR=t.recR>0?t.despP/t.recR*100:(t.despP>0?100:0);
-  const card=(id,lab,icon,val,cls,lines,bar,barCls,foot)=>'<article class="glass card tot t-'+(cls==='neg'?'neg':'pos')+(isCollapsed(id)?' collapsed':'')+'" data-card="'+id+'">'+
-    chead(id,hl(icon,lab,TSUB[id]),'<span class="ch-val '+cls+'">'+val+'</span>')+
-    '<div class="cb-wrap"><div class="cb"><div class="in"><div class="t-val '+cls+'">'+val+'</div><div class="t-lines">'+lines.map(l=>'<div><span>'+l[0]+'</span><b>'+l[1]+'</b></div>').join('')+'</div><div class="meter"><i class="'+barCls+'" style="width:'+bar.toFixed(1)+'%"></i></div><div class="t-foot">'+foot+'</div></div></div></div></article>';
-  const sp=t.rec-t.desp, sr=t.recR-t.despP;
-  $('#totals').innerHTML=
-   card('tot-rec','Total receitas','arrowUp',money(t.rec),'pos',[['Realizadas',money(t.recR)],['A realizar',money(t.rec-t.recR)]],pct(t.recR,t.rec),'pos',pct(t.recR,t.rec).toFixed(0)+'% já realizado')+
-   card('tot-desp','Total despesas','arrowDown',money(t.desp),'neg',[['Pagas',money(t.despP)],['A pagar',money(t.desp-t.despP)]],pct(t.despP,t.desp),'neg',pct(t.despP,t.desp).toFixed(0)+'% já pago')+
-   card('tot-dxr','Despesas × Receitas','scale',money(sp),sp>=0?'pos':'neg',[['Receitas',money(t.rec)],['Despesas',money(t.desp)]],Math.min(100,pDR),pDR>100?'neg':'',pDR.toFixed(0)+'% das receitas comprometidas')+
-   card('tot-pr','Despesas pagas × Receitas realizadas','wallet',money(sr),sr>=0?'pos':'neg',[['Realizadas',money(t.recR)],['Pagas',money(t.despP)]],Math.min(100,pPR),pPR>100?'neg':'',pPR.toFixed(0)+'% do realizado já gasto');
-}
-
 /* ---------- quanto posso gastar por dia ---------- */
 const UI={dailyMeio:(()=>{try{const v=localStorage.getItem('irhub_dailyMeio');if(v==='all'||v==='dinheiro'||v==='ticket')return v}catch(e){}return 'all'})(),dailyYm:(()=>{try{const v=localStorage.getItem('irhub_dailyYm');if(/^\d{4}-(0[1-9]|1[0-2])$/.test(v||''))return v}catch(e){}return todayISO().slice(0,7)})(),dash:{mode:'month',ym:todayISO().slice(0,7)}};
 const MNF=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-function setDailyYm(ym){UI.dailyYm=ym;try{localStorage.setItem('irhub_dailyYm',ym)}catch(e){}renderDaily();renderChips()}
-function setDailyMeio(m){UI.dailyMeio=m;try{localStorage.setItem('irhub_dailyMeio',m)}catch(e){}renderDaily();renderChips()}
+function setDailyYm(ym){UI.dailyYm=ym;try{localStorage.setItem('irhub_dailyYm',ym)}catch(e){}renderDaily()}
+function setDailyMeio(m){UI.dailyMeio=m;try{localStorage.setItem('irhub_dailyMeio',m)}catch(e){}renderDaily()}
 const meioOf=i=>i.meio==='ticket'?'ticket':'dinheiro';
 const MEIOS={all:'Total',dinheiro:'Dinheiro',ticket:'Ticket'};
 const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -1208,16 +1188,19 @@ const niceMax=v=>{if(v<=0)return 100;const e=Math.pow(10,Math.floor(Math.log10(v
 function dailyCalc(ym,meio='all'){
   const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate(),today=todayISO(),tm=today.slice(0,7);
   const rem=ym===tm?dim-(+today.slice(8,10))+1:(ym>tm?dim:0);
-  const mon=new Map();let n=0,nm=0;
-  for(const i of S.items){if(meio!=='all'&&meioOf(i)!==meio)continue;const k=ymOf(i);if(k>ym)continue;n++;if(k===ym)nm++;const v=eff(i);let o=mon.get(k);if(!o){o={ym:k,rec:0,recR:0,desp:0};mon.set(k,o)}if(i.kind==='receita'){o.rec+=v;if(i.status==='realizado')o.recR+=v}else o.desp+=v}
-  const cur=mon.get(ym)||{rec:0,recR:0,desp:0},prevList=[...mon.values()].filter(o=>o.ym<ym).sort((a,b)=>a.ym.localeCompare(b.ym));
-  let prev=0,prevCons=0;for(const o of prevList){prev+=o.rec-o.desp;prevCons+=o.recR-o.desp}
-  prev=Math.round(prev*100)/100;prevCons=Math.round(prevCons*100)/100;
-  const rec=cur.rec,recR=cur.recR,desp=cur.desp,mes=rec-desp,base=rec+prev,saldo=base-desp,cons=prevCons+recR-desp;
+  const mon=new Map();let n=0,nm=0,pR=0,pD=0;
+  for(const i of S.items){
+    if(meio!=='all'&&meioOf(i)!==meio)continue;const k=ymOf(i);if(k>ym)continue;
+    if(i.status!=='realizado'){if(i.kind==='receita')pR+=i.valor;else pD+=i.valor;continue}
+    n++;if(k===ym)nm++;const v=i.valorReal;let o=mon.get(k);if(!o){o={ym:k,rec:0,desp:0};mon.set(k,o)}if(i.kind==='receita')o.rec+=v;else o.desp+=v}
+  const cur=mon.get(ym)||{rec:0,desp:0},prevList=[...mon.values()].filter(o=>o.ym<ym).sort((a,b)=>a.ym.localeCompare(b.ym));
+  let prev=0;for(const o of prevList)prev+=o.rec-o.desp;
+  prev=Math.round(prev*100)/100;pR=Math.round(pR*100)/100;pD=Math.round(pD*100)/100;
+  const rec=cur.rec,desp=cur.desp,mes=rec-desp,base=rec+prev,saldo=base-desp;
   const used=base>0?desp/base*100:(saldo<0?100:0);
-  const per=rem>0?saldo/rem:null,consPer=rem>0?cons/rem:null;
+  const per=rem>0?saldo/rem:null;
   let lvl='ok';if(n===0)lvl='empty';else if(saldo<0)lvl='bad';else if(rem>0&&used>=85)lvl='warn';
-  return{ym,meio,dim,rem,rec,recR,desp,mes,prev,prevCons,prevList,base,saldo,cons,used,per,consPer,lvl,n,nm,today,tm};
+  return{ym,meio,dim,rem,rec,desp,mes,prev,prevList,base,saldo,used,per,lvl,n,nm,pR,pD,today,tm};
 }
 function renderDaily(){
   const el=$('#daily');if(!el)return;const d=dailyCalc(UI.dailyYm,UI.dailyMeio);
@@ -1226,16 +1209,16 @@ function renderDaily(){
   const pill={ok:'Tudo certo',warn:'Atenção',bad:'Déficit',empty:'Sem dados'}[d.lvl];
   const start=d.ym===d.tm?d.today:d.ym+'-01';
   const sub=d.n===0?'':(d.rem>1?'para '+(d.ym===d.tm?'os '+d.rem+' dias restantes':'os '+d.rem+' dias do mês')+' ('+fmtDate(start)+' a '+fmtDate(d.ym+'-'+p2(d.dim))+')':d.rem===1?'para o último dia do mês ('+fmtDate(start)+')':'mês encerrado · saldo final');
-  const pv=d.prev!==0,srcTxt=pv?'receitas do mês somadas ao saldo anterior ('+money(d.prev)+')':'receitas do mês';
+  const pv=d.prev!==0,srcTxt=pv?'receitas recebidas do mês somadas ao saldo anterior ('+money(d.prev)+')':'receitas recebidas do mês';
   const MS={
-    empty:['Sem lançamentos','Lance receitas e despesas para ver quanto você pode gastar por dia.'],
+    empty:['Nada realizado até aqui','Marque receitas como recebidas e despesas como pagas para ver quanto você pode gastar por dia.'],
     bad:d.rem>0?['Déficit de '+money(-d.saldo),'As despesas superam as '+srcTxt+'. Para fechar no zero, reduza despesas ou aumente receitas em '+money(-d.saldo)+' (cerca de '+money(-d.saldo/d.rem)+' por dia).']:['Saldo acumulado negativo de '+money(-d.saldo),'Mês encerrado com déficit.'],
     warn:[d.used.toFixed(0)+'% do disponível já comprometido','Sobram '+money(d.saldo)+'. Evite gastar mais que '+money(d.per)+' por dia para não entrar no vermelho.'],
     ok:d.rem>0?['Dentro do orçamento','Você pode gastar até '+money(d.per)+' por dia'+(pv?' (já contando o saldo anterior de '+money(d.prev)+')':'')+'.']:['Mês encerrado no azul','Saldo acumulado de '+money(d.saldo)+'.']}[d.lvl];
   const aic=d.lvl==='ok'?'check':d.lvl==='empty'?'info':'alert';
   const fill=d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos';
   const sc=v=>v>=0?'pos':'neg';
-  const cons=d.rem>0&&d.n>0&&Math.abs(d.recR-d.rec)>0.005?'<div class="d-note">Contando só o que já foi recebido (<b>'+money(d.cons+d.desp)+'</b>): <b class="'+sc(d.consPer)+'">'+money(d.consPer)+'/dia</b></div>':'';
+  const cons=(d.pR>0||d.pD>0)?'<div class="d-note">Fora da conta (ainda não realizados): a receber <b class="pos">'+money(d.pR)+'</b> · a pagar <b class="neg">'+money(d.pD)+'</b></div>':'';
   const[yy,mm]=d.ym.split('-'),cy=new Date().getFullYear(),years=new Set([+yy,cy-1,cy,cy+1]);S.items.forEach(i=>years.add(+ymOf(i).slice(0,4)));
   const pick='<span class="d-month d-pick"><select class="d-sel" data-dsel="m" aria-label="Mês do cálculo">'+MNF.map((n,i)=>'<option value="'+p2(i+1)+'"'+(p2(i+1)===mm?' selected':'')+'>'+n+'</option>').join('')+'</select><select class="d-sel" data-dsel="y" aria-label="Ano do cálculo">'+[...years].sort().map(y=>'<option'+(String(y)===yy?' selected':'')+'>'+y+'</option>').join('')+'</select></span>';
   const nav='<div class="d-nav"><button class="icon-btn sm" data-dnav="-1" aria-label="Mês anterior" title="Mês anterior">'+ic('prev')+'</button>'+pick+'<button class="icon-btn sm" data-dnav="1" aria-label="Próximo mês" title="Próximo mês">'+ic('next')+'</button>'+(d.ym!==d.tm?'<button class="lnk3" data-dnav="0">Hoje</button>':'')+'</div>';
@@ -1246,7 +1229,7 @@ function renderDaily(){
    '<div class="cb-wrap"><div class="cb"><div class="in d-grid"><div class="d-main">'+nav+strip+
    '<div class="d-cap">'+(d.rem>0?'Você pode gastar por dia':'Saldo acumulado do mês')+(d.meio!=='all'?' · '+MEIOS[d.meio]:'')+'</div><div class="d-big">'+big+(d.n>0&&d.rem>0?'<small>/ dia</small>':'')+'</div><div class="d-sub">'+sub+'</div>'+
    '<div class="d-alert" role="alert">'+ic(aic)+'<div class="d-at"><b>'+MS[0]+'</b><span>'+MS[1]+'</span></div></div>'+(d.n>0?'<button class="lnk3 mem-btn" data-mem="'+d.ym+'">'+ic('calc')+'<span>Memória de cálculo</span></button>':'')+'</div>'+
-   '<div class="d-side">'+(d.n>0?'<div class="d-ringrow">'+ring(d.used,d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'',Math.round(d.used)+'%','usado')+'<div><b>'+money(d.desp)+' de '+money(d.base)+'</b><small>despesas sobre '+(pv?'receitas + saldo anterior':'as receitas do mês')+'</small></div></div>':'')+'<div class="d-rows"><div class="d-row"><span>Receitas do mês</span><b class="pos">'+money(d.rec)+'</b></div><div class="d-row"><span>Despesas do mês</span><b class="neg">'+money(d.desp)+'</b></div>'+
+   '<div class="d-side">'+(d.n>0?'<div class="d-ringrow">'+ring(d.used,d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'',Math.round(d.used)+'%','usado')+'<div><b>'+money(d.desp)+' de '+money(d.base)+'</b><small>pago sobre '+(pv?'recebido + saldo anterior':'o recebido no mês')+'</small></div></div>':'')+'<div class="d-rows"><div class="d-row"><span>Recebido no mês</span><b class="pos">'+money(d.rec)+'</b></div><div class="d-row"><span>Pago no mês</span><b class="neg">'+money(d.desp)+'</b></div>'+
    '<div class="d-row"><span>Saldo anterior</span><b class="'+(d.prev?sc(d.prev):'')+'">'+money(d.prev)+'</b></div><div class="d-row"><span>Saldo livre</span><b class="'+(d.n?sc(d.saldo):'')+'">'+money(d.saldo)+'</b></div><div class="d-row"><span>Dias restantes</span><b>'+(d.rem>0?d.rem+' de '+d.dim:'—')+'</b></div></div>'+
    '<div class="mt"><i class="f '+fill+'" style="width:'+Math.min(100,d.used).toFixed(1)+'%"></i><i class="k y" title="85%"></i><i class="k r" title="100%"></i></div><div class="mt-l"><span>Despesas = '+d.used.toFixed(0)+'% do disponível</span><span>alerta: 85% · déficit: 100%</span></div>'+cons+'</div></div></div></div>';
 }
@@ -1337,38 +1320,31 @@ function ring(p,cls,txt,sub){
     (v>0.4?'<circle class="ra" cx="50" cy="50" r="'+R+'" stroke-dasharray="'+(C*v/100).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 50 50)"/>':'')+
     '<text class="rv" x="50" y="54">'+h(txt)+'</text><text class="rl" x="50" y="68">'+h(sub)+'</text></svg>';
 }
-function renderChips(){
-  const el=$('#chips');if(!el)return;
-  const t=calc(),d=dailyCalc(UI.dailyYm,UI.dailyMeio),sp=t.rec-t.desp;
-  const c=(tone,icon,lab,val,go)=>'<button class="chip2 t-'+tone+'" data-go="'+go+'">'+ic(icon)+'<span class="c2-l">'+lab+'</span><b>'+val+'</b></button>';
-  el.innerHTML=c(d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','wallet',(d.ym===d.tm?'Posso gastar / dia':'Por dia · '+ymShort(d.ym))+(d.meio!=='all'?' · '+MEIOS[d.meio]:''),d.n===0?'—':money(d.rem>0?d.per:d.saldo),'daily')+
-    c('pos','arrowUp','Receitas',money(t.rec),'tot-rec')+c('neg','arrowDown','Despesas',money(t.desp),'tot-desp')+c(sp>=0?'pos':'neg','scale','Saldo',money(sp),'tot-dxr');
-}
 function memModal(ym,meio='all'){
-  const d=dailyCalc(ym,meio),its=S.items.filter(i=>ymOf(i)===ym&&(meio==='all'||meioOf(i)===meio)),ed=i=>i.status==='realizado'?i.dataReal:i.data;
+  const d=dailyCalc(ym,meio),its=S.items.filter(i=>i.status==='realizado'&&ymOf(i)===ym&&(meio==='all'||meioOf(i)===meio));
   const cnt=k=>its.filter(i=>i.kind===k).length,sc=v=>v>=0?'pos':'neg';
-  const lst=kind=>{const a=its.filter(i=>i.kind===kind).sort((x,y)=>ed(x).localeCompare(ed(y))||x.createdAt-y.createdAt);
+  const lst=kind=>{const a=its.filter(i=>i.kind===kind).sort((x,y)=>x.dataReal.localeCompare(y.dataReal)||x.createdAt-y.createdAt);
     if(!a.length)return '';
-    return '<details><summary>Ver os '+a.length+' lançamento(s)</summary><div class="mem-list">'+a.map(i=>{const r=i.status==='realizado';
-      return '<div class="mem-i"><span class="mi-d">'+fmtDate(ed(i)).slice(0,5)+'</span><span class="mi-t">'+h(i.descricao)+'<small>'+h(i.tipo)+' · '+(r?(kind==='receita'?'recebida':'paga'):'prevista')+'</small></span><b class="'+(kind==='receita'?'pos':'neg')+'">'+money(eff(i))+'</b></div>'}).join('')+'</div></details>'};
+    return '<details><summary>Ver os '+a.length+' lançamento(s)</summary><div class="mem-list">'+a.map(i=>'<div class="mem-i"><span class="mi-d">'+fmtDate(i.dataReal).slice(0,5)+'</span><span class="mi-t">'+h(i.descricao)+'<small>'+h(i.tipo)+' · '+(kind==='receita'?'recebida':'paga')+(i.meio==='ticket'?' · ticket':'')+'</small></span><b class="'+(kind==='receita'?'pos':'neg')+'">'+money(i.valorReal)+'</b></div>').join('')+'</div></details>'};
   const step=(n,t,f,r,rc,extra)=>'<div class="mem-step"><span class="mem-n">'+n+'</span><div class="mem-b"><div class="mem-t">'+t+'</div><div class="mem-f">'+f+'</div><div class="mem-r '+(rc||'')+'">'+r+'</div>'+(extra||'')+'</div></div>';
   const day=+d.today.slice(8,10);
   const s1=d.ym===d.tm?step(1,'Dias restantes no mês','O mês tem <b>'+d.dim+'</b> dias e hoje é o dia <b>'+day+'</b>. Contando hoje: '+d.dim+' − '+day+' + 1.',d.rem+' dia(s)')
     :d.ym>d.tm?step(1,'Dias do mês','Este mês ainda não começou, então contam todos os <b>'+d.dim+'</b> dias.',d.rem+' dias')
     :step(1,'Dias restantes no mês','Este mês já terminou, então não há dias restantes.','0 dias');
-  const rule={ok:'Verde: as despesas ainda estão abaixo de 85% do disponível.',warn:'Amarelo: as despesas chegaram a 85% ou mais do disponível.',bad:'Vermelho: as despesas passaram do disponível (déficit).',empty:''}[d.lvl];
+  const rule={ok:'Verde: as despesas pagas ainda estão abaixo de 85% do disponível.',warn:'Amarelo: as despesas pagas chegaram a 85% ou mais do disponível.',bad:'Vermelho: as despesas pagas passaram do disponível (déficit).',empty:''}[d.lvl];
   let k=0;const sn=(t,f,r,rc,extra)=>step(++k,t,f,r,rc,extra);
   const pl=d.prevList.length?(()=>{let ac=0;return '<details><summary>Ver mês a mês ('+d.prevList.length+')</summary><div class="mem-list">'+d.prevList.map(o=>{const v=o.rec-o.desp;ac+=v;return '<div class="mem-i mem-m"><span class="mi-d">'+ymShort(o.ym)+'</span><span class="mi-t">'+money(o.rec)+' − '+money(o.desp)+'<small>acumulado '+money(ac)+'</small></span><b class="'+sc(v)+'">'+money(v)+'</b></div>'}).join('')+'</div></details>'})():'';
-  const prevTxt=d.prevList.length?'Soma de (receitas − despesas) de todos os <b>'+d.prevList.length+'</b> mês(es) com lançamentos antes de '+ymLabel(ym)+'. Sobras e déficits passam para o mês seguinte.':'Não há lançamentos em meses anteriores, então o saldo anterior é zero.';
-  const body='<p class="mem-intro">Veja, passo a passo, como o sistema chegou ao valor de <b style="color:var(--text)">'+(d.rem>0?money(d.per)+' por dia':money(d.saldo))+'</b> em <b style="color:var(--text)">'+ymLabel(ym)+'</b>. O cálculo é <b style="color:var(--text)">acumulado</b>: soma o saldo dos meses anteriores e todos os lançamentos do mês, realizados ou ainda previstos.'+(meio!=='all'?' <b style="color:var(--text)">Considerando apenas lançamentos em '+(meio==='ticket'?'ticket alimentação / refeição':'dinheiro / conta')+'.</b>':'')+'</p>'+
+  const prevTxt=d.prevList.length?'Soma de (recebido − pago) de todos os <b>'+d.prevList.length+'</b> mês(es) com lançamentos realizados antes de '+ymLabel(ym)+'. Sobras e déficits passam para o mês seguinte.':'Não há lançamentos realizados em meses anteriores, então o saldo anterior é zero.';
+  const body='<p class="mem-intro">Veja, passo a passo, como o sistema chegou ao valor de <b style="color:var(--text)">'+(d.rem>0?money(d.per)+' por dia':money(d.saldo))+'</b> em <b style="color:var(--text)">'+ymLabel(ym)+'</b>. O cálculo é <b style="color:var(--text)">acumulado</b> e considera <b style="color:var(--text)">apenas o que já foi realizado</b>: receitas recebidas e despesas pagas.'+(meio!=='all'?' <b style="color:var(--text)">Somente lançamentos em '+(meio==='ticket'?'ticket alimentação / refeição':'dinheiro / conta')+'.</b>':'')+'</p>'+
+    (()=>{k=0;return ''})()+
     s1.replace('<span class="mem-n">1</span>','<span class="mem-n">'+(++k)+'</span>')+
     sn('Saldo dos meses anteriores',prevTxt,money(d.prev),d.prev?sc(d.prev):'',pl)+
-    sn('Receitas do mês','Soma de <b>'+cnt('receita')+'</b> receita(s). As já recebidas valem pelo valor recebido; as demais, pelo valor previsto.',money(d.rec),'pos',lst('receita'))+
-    sn('Despesas do mês','Soma de <b>'+cnt('despesa')+'</b> despesa(s). As já pagas valem pelo valor pago; as demais, pelo valor previsto.',money(d.desp),'neg',lst('despesa'))+
-    sn('Saldo livre acumulado','Saldo anterior + receitas − despesas: '+money(d.prev)+' + '+money(d.rec)+' − '+money(d.desp),money(d.saldo),sc(d.saldo))+
+    sn('Receitas recebidas no mês','Soma de <b>'+cnt('receita')+'</b> receita(s) já recebida(s), pelo valor efetivamente recebido.',money(d.rec),'pos',lst('receita'))+
+    sn('Despesas pagas no mês','Soma de <b>'+cnt('despesa')+'</b> despesa(s) já paga(s), pelo valor efetivamente pago.',money(d.desp),'neg',lst('despesa'))+
+    sn('Saldo livre acumulado','Saldo anterior + recebido − pago: '+money(d.prev)+' + '+money(d.rec)+' − '+money(d.desp),money(d.saldo),sc(d.saldo))+
     (d.rem>0?sn('Quanto posso gastar por dia','Saldo livre acumulado ÷ dias restantes: '+money(d.saldo)+' ÷ '+d.rem,money(d.per)+' por dia',sc(d.per)):sn('Resultado do mês','Sem dias restantes, o resultado é o próprio saldo acumulado.',money(d.saldo),sc(d.saldo)))+
-    sn('Quanto do disponível já está comprometido','Despesas ÷ (saldo anterior + receitas): '+money(d.desp)+' ÷ '+money(d.base),d.used.toFixed(1).replace('.',',')+'%',d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','<div class="mem-rule">'+rule+' Alerta amarelo a partir de 85%; vermelho acima de 100%.</div>')+
-    (d.rem>0&&Math.abs(d.recR-d.rec)>0.005?sn('Cenário prudente (só o que já foi recebido)','(Saldo anterior + receitas recebidas − despesas) ÷ dias restantes: ('+money(d.prevCons)+' + '+money(d.recR)+' − '+money(d.desp)+') ÷ '+d.rem,money(d.consPer)+' por dia',sc(d.consPer)):'');
+    sn('Quanto do disponível já foi gasto','Pago ÷ (saldo anterior + recebido): '+money(d.desp)+' ÷ '+money(d.base),d.used.toFixed(1).replace('.',',')+'%',d.lvl==='bad'?'neg':d.lvl==='warn'?'warn':'pos','<div class="mem-rule">'+rule+' Alerta amarelo a partir de 85%; vermelho acima de 100%.</div>')+
+    ((d.pR>0||d.pD>0)?'<div class="mem-rule" style="margin:0 2px 4px">Fora da conta, por ainda não terem sido realizados (até este mês): a receber <b>'+money(d.pR)+'</b> e a pagar <b>'+money(d.pD)+'</b>. Quando você marcar como recebida ou paga, passam a entrar no cálculo.</div>':'');
   modal({title:'Memória de cálculo',icon:'calc',body,actions:[{label:'Fechar',cls:'primary',onClick:a=>a.close()}]});
 }
 
@@ -1532,7 +1508,7 @@ function renderGrid(id){
   $('.tw',el).scrollLeft=sc;
 }
 const renderGrids=()=>Object.keys(GRIDS).forEach(renderGrid);
-function renderAll(){renderChips();renderTotals();renderDaily();renderDash();renderGrids();updateSums();renderStatus()}
+function renderAll(){renderDaily();renderDash();renderGrids();updateSums();renderStatus()}
 
 function startEdit(g,td){
   const tr=td.closest('tr');const it=S.items.find(i=>i.id===tr.dataset.id);const c=colOf(g,td.dataset.k);
@@ -2241,15 +2217,11 @@ function wire(){
   $$('[data-ic]').forEach(el=>{el.innerHTML=ic(el.dataset.ic);el.removeAttribute('data-ic')});
   $$('[data-card]').forEach(c=>{const col=isCollapsed(c.dataset.card);c.classList.toggle('collapsed',col);const hd=c.querySelector('.ch');if(hd)hd.setAttribute('aria-expanded',String(!col))});
   bindDash();
-  $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const card=$('[data-card="'+b.dataset.go+'"]');if(!card)return;if(card.classList.contains('collapsed'))toggleCard(card);card.scrollIntoView({behavior:'smooth',block:'start'})});
-  $('#miniDesp').onclick=()=>openEntry('despesa');$('#miniRec').onclick=()=>openEntry('receita');
+  [['qDespH','despesa'],['qRecH','receita']].forEach(([id,k])=>{const h0=$('#'+id);h0.onclick=()=>openEntry(k);h0.onkeydown=e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEntry(k)}}});
   $('#btnSkin').innerHTML=ic('palette');$('#btnDb').insertAdjacentHTML('afterbegin',ic('folder'));$('#btnCloud').insertAdjacentHTML('afterbegin',ic('cloud'));
-  $('#btnAddDesp').insertAdjacentHTML('afterbegin',ic('arrowDown'));$('#btnAddRec').insertAdjacentHTML('afterbegin',ic('arrowUp'));
-  $('#plusD').innerHTML=ic('plus');$('#plusR').innerHTML=ic('plus');
   $('#btnStmt').innerHTML=ic('bank');
   $('#btnSave').innerHTML=ic('save');$('#btnLoad').innerHTML=ic('upload');$('#btnPdf').innerHTML=ic('pdf');$('#btnXls').innerHTML=ic('grid');
   Object.values(GRIDS).forEach(g=>{g.el=$('#g-'+g.id);bindGrid(g)});
-  $('#btnAddDesp').onclick=()=>openEntry('despesa');$('#btnAddRec').onclick=()=>openEntry('receita');
   $('#btnSkin').onclick=skinPop;$('#btnDb').onclick=dbModal;$('#btnCloud').onclick=cloudModal;
   $('#btnSave').onclick=saveJSON;$('#btnLoad').onclick=()=>$('#fileJson').click();$('#btnPdf').onclick=exportPDF;$('#btnXls').onclick=exportXLSX;
   $('#btnStmt').onclick=()=>$('#fileStmt').click();
